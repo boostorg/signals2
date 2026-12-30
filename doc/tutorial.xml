@@ -435,6 +435,38 @@ deliverNews.<methodname>connect</methodname>(signal_type::slot_type(&amp;NewsMes
   (such as <code>std::shared_ptr</code>) may also be tracked for connection management
   purposes.  They are supported by the <methodname>slot::track_foreign</methodname> method.
 </para>
+<para>
+  A signal can also be connected directly to another compatible signal.
+  Invoking the first signal invokes the second signal as a slot, forwarding
+  the arguments to its connected slots. Boost.Signals2 automatically tracks
+  the second signal, so the connection is disconnected when that signal
+  is destroyed. No explicit call to <methodname>slot::track</methodname>
+  or shared pointer is needed for this case.
+</para>
+<programlisting>
+#include &lt;boost/signals2.hpp&gt;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+void print_value(int value)
+{
+  std::cout &lt;&lt; value &lt;&lt; '\n';
+}
+
+int main()
+{
+  boost::signals2::signal&lt;void (int)&gt; source;
+  boost::signals2::connection link;
+  {
+    boost::signals2::signal&lt;void (int)&gt; destination;
+    destination.connect(&amp;print_value);
+    link = source.connect(destination);
+    source(42); // prints 42
+  } // destination is destroyed
+  assert(!link.connected());
+  source(7); // does not call print_value
+}
+</programlisting>
 </section>
 
   <section id="signals2.tutorial.deconstruct">
